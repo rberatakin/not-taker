@@ -2,9 +2,10 @@
 import os
 for _k, _v in {"HF_HUB_OFFLINE":"1", "HF_HUB_DISABLE_TELEMETRY":"1",
                "HF_HUB_DISABLE_IMPLICIT_TOKEN":"1", "OMP_NUM_THREADS":"2",
-               "OPENBLAS_NUM_THREADS":"1", "CUDA_VISIBLE_DEVICES":"-1"}.items():
+               "OPENBLAS_NUM_THREADS":"1"}.items():
     os.environ[_k] = _v
 
+from asr_guard import checked_rows
 import hashlib
 import io
 import json
@@ -113,7 +114,11 @@ def decode(model, path, label, language, progress):
             samples = decode_audio(buf, sampling_rate=16000)
             segments, _ = model.transcribe(samples, language=language, vad_filter=True,
                                            beam_size=1, condition_on_previous_text=False)
-            rows.extend((offset + s.start, label, s.text) for s in segments)
+            def retry_notice(start):
+                progress(f"{label} · {stamp(offset+start)} · Tekrar şüphesi, sözlüksüz kontrol ediliyor")
+            backend = getattr(model, "retry_backend", model)
+            checked = checked_rows(segments, samples, language, backend, retry_notice)
+            rows.extend((offset + start, label, text) for start, text in checked)
     return rows
 
 

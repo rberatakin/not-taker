@@ -8,16 +8,17 @@ tags:
 # İlk hafta deneyimi · Kısa özet
 
 ## Gündem
-- **00:02** Bugün yeni üyelerin ilk hafta deneyimini ve destek taleplerini konuşuyoruz.
+- Bugün yeni üyelerin ilk hafta deneyimini ve destek taleplerini konuşuyoruz.
 
 ## Kararlar
-- **00:23** Yardım bağlantısını kurulum ekranına taşımaya karar verdik.
+- Yardım bağlantısını kurulum ekranına taşımaya karar verdik.
 
 ## Sonraki adımlar
-- [ ] **00:34** Deniz cuma gününe kadar yeni taslağı hazırlayacak.
+- [ ] Deniz cuma gününe kadar yeni taslağı hazırlayacak.
 
 ## Sorular
-- **00:52** İlk denemeye hangi kullanıcıları çağıracağız?
+- İlk denemeye hangi kullanıcıları çağıracağız?
 
 ## Kişisel notlar
 - Destek taleplerini tasarım ekibiyle paylaş.
+Bu özet seçilmiş cümlelerden oluşur. Diğer ayrıntılar için ayrıntılı notu aç.

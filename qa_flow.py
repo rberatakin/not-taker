@@ -107,31 +107,33 @@ with (TemporaryDirectory(dir=run) as temp,
         texts[key]=w.editor.toPlainText()
         print(key, len(texts[key]),flush=True)
         assert "## " not in texts[key] and "**" not in texts[key]
+        if key!="verbatim":
+            assert "00:23" not in texts[key] and "Mikrofon" not in texts[key] and "Sistem" not in texts[key]
+            assert not w.speakers.isVisible()
+        else:
+            assert "00:23" in texts[key] and w.speakers.isVisible()
+        def copy_current(d):
+            d.findChild(app.QComboBox).setCurrentIndex(1)
+            click(next(b for b in d.findChildren(app.QPushButton) if b.text()=="Panoya kopyala"))
+        with patch.object(app.QApplication,"clipboard") as fake:
+            modal(w.ai_btn,copy_current)
+            fake.return_value.setText.assert_called_once()
+            copied=fake.return_value.setText.call_args.args[0].split("--- Toplantı metni ---\n",1)[1]
+            assert copied==texts[key]
         if key=="brief":
             assert "Deniz cuma" in texts[key] and "karar verdik" in texts[key]
             assert "Mobil sürüm" not in texts[key]
-            cur=w.editor.document().find("00:23")
-            cur.setPosition(cur.selectionStart()+2)
-            def source_check():
-                d=qt.activeModalWidget()
-                if d:
-                    raw=d.findChild(app.Paper)
-                    if "karar verdik" not in raw.textCursor().selectedText():
-                        errors.append("source selection")
-                    d.reject()
-                else:
-                    errors.append("missing source")
-            app.QTimer.singleShot(0,source_check)
-            QTest.mouseClick(w.editor.viewport(),Qt.LeftButton,pos=w.editor.cursorRect(cur).center())
-            qt.processEvents()
-            assert not errors,errors
+            def verify_source(d):
+                raw=d.findChild(app.Paper).toPlainText()
+                assert "00:23" in raw and "Mikrofon" in raw and "karar verdik" in raw
+            modal(w.raw_btn,verify_source)
             task=w.editor.document().find("☐")
             task.setPosition(task.selectionStart())
             point=w.editor.cursorRect(task).center()
             QTest.mouseClick(w.editor.viewport(),Qt.LeftButton,pos=point)
-            assert "- [x] **00:34**" in w.editor.body()
+            assert "- [x] Deniz cuma" in w.editor.body()
             QTest.mouseClick(w.editor.viewport(),Qt.LeftButton,pos=point)
-            assert "- [ ] **00:34**" in w.editor.body()
+            assert "- [ ] Deniz cuma" in w.editor.body()
             ask.return_value=False
             click(w.save_btn)
             assert w.dirty and not w.shelf.rows()

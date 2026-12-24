@@ -277,7 +277,7 @@ class Shell(QWidget):
         v = box(d, margins=(20,18,20,18), spacing=12)
         label(v, "Terimlerini yönet", "lead")
         label(v,"En fazla 20 terimi virgülle ayır. Yalnızca gerekli kelimeleri kullan. "
-              "İpuçları bazen hatalı eklemelere neden olabilir.", "muted", True)
+              "Boş bırakırsan ipucu kullanılmaz. İpuçları bazen hatalı eklemelere neden olabilir.", "muted", True)
         edit = QPlainTextEdit(self.glossary.text())
         edit.setMaximumHeight(125)
         v.addWidget(edit)
@@ -291,7 +291,7 @@ class Shell(QWidget):
                 self.term_checks.append((check,term))
         label(v, "Seçilen terimler bu bilgisayarda saklanır. Sözlük doluysa en sondakiler çıkar.", "muted", True)
         actions = line(v)
-        button(actions,"Varsayılan",lambda: edit.setPlainText(speech.DEFAULT_GLOSSARY))
+        button(actions,"Sözlüğü boşalt",edit.clear)
         actions.addStretch()
         button(actions,"Vazgeç", d.reject)
         button(actions,"Kaydet", d.accept, "main")

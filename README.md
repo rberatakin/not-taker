@@ -1,8 +1,8 @@
 # Not Taker
 
-**Windows için Türkçe toplantı notları · 0.5.0-beta.1**
+**Windows için Türkçe toplantı notları · 0.5.0-beta.3**
 
-Toplantıdan çıkınca önce neye karar verildiğini ve sıradaki işi gör. Bir ifade şüpheli gelirse saatine tıkla, ilk dökümdeki karşılığını kontrol et. İstersen tüm konuşmayı zaman sırasıyla oku.
+Toplantıdan çıkınca önce neye karar verildiğini ve sıradaki işi gör. Bir ifade şüpheli gelirse “Kaynağı gör” ile ilk dökümü kontrol et. İstersen tüm konuşmayı zaman sırasıyla oku.
 
 ![Kurgusal bir toplantının kısa özeti ve işaretlenebilir görevi](docs/summary.png)
 
@@ -16,7 +16,7 @@ Toplantıdan çıkınca önce neye karar verildiğini ve sıradaki işi gör. Bi
 | --- | --- | --- |
 | Hızlıca gözden geçirmek | Kısa özet | En fazla beş alıntı. Gündem, açık karar ve sıradaki iş öncelikli. |
 | Ayrıntıları kaybetmeden çalışmak | Ayrıntılı not | Dökümdeki cümleler başlıklara ayrılır. Eklediğin katılımcılar ve kişisel notlar dahil edilir. |
-| Söyleneni kontrol etmek | Tam döküm | Zaman sırası ve mikrofon veya sistem kanalıyla ilk metin. |
+| Söyleneni kontrol etmek | Tam döküm | Zaman sırasına göre konuşma, ses kanalı ve varsa kontrol işaretleri. |
 
 ![Aynı görüşmeden üç farklı çıktı seçme ekranı](docs/choose.png)
 
@@ -38,6 +38,17 @@ Kurulum betiği bu klasöre ayrı bir Python ortamı kurar. PyPI üzerinden SHA-
 
 **Bu beta kaynak kodu ve imzasız komut dosyaları içerir.** Windows güvenlik uyarısı gösterebilir. Yalnız güvendiğin kaynaktaki dosyaları inceleyip doğruladıktan sonra çalıştır. Güvenlik korumalarını kapatma. SHA-256 değerleri dosya bütünlüğünü denetler, yayıncının kimliğini kanıtlamaz.
 
+### Model seçimi
+
+| Seçenek | Kullanım | İndirme |
+| --- | --- | --- |
+| Base | Düşük kaynak kullanımı, ilk deneme | İlk kuruluma dahil |
+| Small | Türkçe için önerilen CPU seçeneği | Yaklaşık 486 MB |
+| Turbo CPU | Daha yüksek işlem yükü ve bellek tüketimi | Yaklaşık 1,62 GB |
+| Turbo NVIDIA GPU | Uyumlu NVIDIA kart ve sürücü, CUDA 12 ve FP16 | Aynı Turbo modeli ve yaklaşık 1,25 GB ek NVIDIA paketi |
+
+İlk kullanımda modeli yüklemek ve doğrulamak zaman alabilir. Turbo pil tüketimini ve ısınmayı artırabilir. İsimleri, tarihleri ve sorumluları her modelde kontrol et. Model seçimi yalnız konuşmayı yazıya çevirme adımını değiştirir. Özet hâlâ Türkçe kurallarla oluşturulur. Kısa özet en fazla beş alıntıdır. Tüm açık işleri görmek için ayrıntılı notu ve orijinal dökümü kontrol et.
+
 ### İsteğe bağlı kontroller
 
 PowerShell'i kaynak klasöründe aç. İlk komut yalnızca ön koşulları inceler. İkinci komut kurulu Base dosyalarını çevrimdışı doğrular. Son komut isteğe bağlı daha ayrıntılı Small modelini (yaklaşık 486 MB) indirir.
@@ -48,7 +59,25 @@ PowerShell'i kaynak klasöründe aç. İlk komut yalnızca ön koşulları incel
 .\.venv\Scripts\python.exe -s -B -X utf8 setup_models.py small
 ```
 
-Small kurduktan sonra uygulamayı yeniden aç ve **Ayarlar** bölümünden modeli seç. Ses çözümleme, dört işlemci iş parçacığıyla INT8 kullanır. GPU gerekmez. Yalnız Windows x64 ve Python 3.13.14 ile sınandı. Eski işlemciler ve her WASAPI sürücüsü için uyumluluk garantisi yoktur. Mikrofon ve WASAPI çıkışı seçilemezse örnek toplantı ve yazılı notlarla çalışabilirsin.
+Small kurduktan sonra uygulamayı yeniden aç ve **Ayarlar** bölümünden modeli seç. CPU seçenekleri dört iş parçacığı ve INT8 kullanır. GPU gerekmez. Yalnız Windows x64 ve Python 3.13.14 ile sınandı. Eski işlemciler ve her WASAPI sürücüsü için uyumluluk garantisi yoktur. Mikrofon ve WASAPI çıkışı seçilemezse örnek toplantı ve yazılı notlarla çalışabilirsin.
+
+### İsteğe bağlı Turbo
+
+Uygulama kapalıyken proje klasöründe çalıştır. Model dosyaları hem CPU hem GPU için ortaktır. Sabit sürüm ve dosya özetleri [kurulum kodunda](setup_models.py) bulunur.
+
+~~~powershell
+.\.venv\Scripts\python.exe -s -B -X utf8 setup_models.py turbo
+.\.venv\Scripts\python.exe -s -B -X utf8 setup_models.py turbo --verify-only
+~~~
+
+NVIDIA seçeneği için [üçüncü taraf lisanslarını](THIRD_PARTY.md) incele. Bu adım yalnız uygulamanın sanal ortamına cuBLAS ve cuDNN ekler. Sistem sürücüsü veya CUDA ayarı değiştirmez. Model ve GPU paketleri için kurulum sırasında birkaç GB ek boş yer gerekir.
+
+~~~powershell
+.\.venv\Scripts\python.exe -I -B -m pip --isolated install --index-url https://pypi.org/simple --only-binary=:all: --require-hashes -r requirements-gpu.txt
+.\.venv\Scripts\python.exe -I -B -m pip check
+~~~
+
+Uygulamayı yeniden aç ve **Ayarlar** üzerinden modeli seç. İndirilmeyen seçenekler devre dışıdır. Daha önce seçmediysen Turbo etkinleşmez. GPU seçeneği Windows x64 ve uyumlu bir NVIDIA sürücüsü gerektirir. Donanım denetimi başarısız olursa CPU seçerek yeniden dene. Çözümleme sırasında yakalanan GPU çalışma zamanı hatasında iki kanal da Turbo CPU ile baştan işlenir. Bir sürücü veya yerel kitaplık çökmesi bu korumayı aşabilir. Başka bir uygulama GPU kullanıyorsa Small tercih et. Başlangıç kurulumu tamamlandıktan sonra kayıt ve çözümleme çevrimdışı çalışır.
 
 Kurulum için paket ve modellerin kaplayacağı alana ek olarak kayıt sırasında en az 2 GiB boş yer gerekir. Hata mesajlarını görmek için klasörde `.\.venv\Scripts\python.exe -s -B -X utf8 app.py` komutunu kullan.
 
@@ -64,11 +93,19 @@ Kurulum için paket ve modellerin kaplayacağı alana ek olarak kayıt sırasın
 
 Geçmişte başlığa bir kez tıkla. **Notları aç** okuma alanını genişletir. **Kaydı aç** saklanan sesin mikrofon veya sistem kanalını seçtirir. **Klasörü aç** son çıktının klasörünü, o yoksa bağlı kaydın klasörünü açar. Kayıt klasörüne doğrudan **Kaydı aç** penceresinden de ulaşabilirsin. Dosya yoksa uygulama bunu gösterir.
 
-**Konuşmacıları adlandır** ile bir kanala tek ad ver. Örneğin mikrofonu “Ece”, sistemi “Tasarım ekibi” olarak etiketleyebilirsin. Bu görünüm ayrıntılı nota, tam döküme ve bunların çıktısına yansır. Kısa özet yalnız zaman kodlarını gösterir. İlk metin ve ses kanalları korunur.
+Tam dökümde **Konuşmacıları adlandır** ile bir kanala tek ad ver. Örneğin mikrofonu “Ece”, sistemi “Tasarım ekibi” olarak etiketleyebilirsin. Kanal adları ve zaman kodları tam dökümde bulunur. Yeni kısa özet ve ayrıntılı notta yalnızca içerik görünür. İlk metin ve ses kanalları korunur. Aynı kanalda birbirine yakın yarım cümleler notlarda birleştirilebilir. Bu işlem bir ses kanalındaki farklı kişileri ayırt edemez. Eski notlar kendiliğinden değişmez.
+
+## Yazıya çevirme sırasında tekrar olursa
+
+İlk kurulumda kişisel sözlük boştur. Yalnız görüşmede geçecek özel adları **Ayarlar → Kişisel sözlük** bölümüne ekle. Eski profilde sakladığın terimler korunur. İpuçlarını kapatmak için **Sözlüğü boşalt** ve **Kaydet** düğmelerini kullan.
+
+Uygulama uzun kelime veya ifade tekrarlarını arar. Şüpheli aralığı aynı modelle, sözlük ipuçları olmadan bir kez daha işler. **Ses kontrolü gerekli** uyarısı, ikinci denemeden gelen metnin de doğrulanması gerektiğini gösterir. İkinci deneme başarısızsa ilgili zamanda açık uyarı kalır. Hatalı tekrar dizisi saklanmaz. Bu bölümden karar ya da görev çıkarılmaz. Diğer bölümler korunur.
+
+Bu denetim gerçek konuşma tekrarlarını da işaretleyebilir. Her yanlış kelimeyi veya uydurma cümleyi yakalayamaz. Üzerinden geçmen gereken notlar için yalnız izinli ses saklama seçeneğini kullan. Base ilk kurulumda çalışır. Small isteğe bağlıdır ve kendiliğinden indirilmez.
 
 ## Sınırlar
 
-- Konuşma tanıma, **faster-whisper** ile yerel CPU üzerinde çalışır. GPU veya ücretli API gerekmez. İşlem süresi kaydın uzunluğuna ve bilgisayarına bağlıdır. Türkçe konuşmadaki İngilizce terimler için kişisel sözlük ipucu verir. İsim ve sayı hatalarını düzeltmen gerekebilir.
+- Konuşma tanıma, **faster-whisper** ile yerel CPU veya seçersen NVIDIA GPU üzerinde çalışır. GPU veya ücretli API gerekmez. İşlem süresi kaydın uzunluğuna ve bilgisayarına bağlıdır. Türkçe konuşmadaki İngilizce terimler için kişisel sözlük ipucu verir. İsim ve sayı hatalarını düzeltmen gerekebilir.
 - **Özet, Türkçe kurallarla seçilen cümlelerden oluşur.** Üretken dil modeli kullanılmaz. Kurallar öneriyi karar sanabilir, çelişkileri kaçırabilir veya bir görevi atlayabilir. “Açık bir karar ifadesi bulunamadı” uyarısı yalnızca tanınan bir ifade olmadığını söyler. Kararları paylaşmadan önce kaynağı doğrula.
 - Mikrofon ve Sistem ses kanallarıdır. Uygulama kişilerin kimliğini sesten belirlemez. İki kanala aynı ses düşerse tekrarlar oluşabilir.
 - Mikrofon uyarısı ilk açılışta kapalıdır. Açarsan uygulama çalışırken Windows'taki mikrofon etkinliğini izler ve hazırlık önerir. Kendiliğinden kayıt yapmaz veya çevrimiçi bir toplantıya katılmaz.

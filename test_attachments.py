@@ -110,6 +110,10 @@ class AttachmentTests(unittest.TestCase):
     def test_channels_relabel_only_selected_view_and_preserve_source(self):
         self.generate()
         w=self.w
+        self.assertNotIn("00:23", w.document())
+        w.kind.click()
+        w.kind_choices["verbatim"].click()
+        w.create_btn.click()
         def name(d):
             fields=d.findChildren(app.QLineEdit)
             fields[0].setText("Ece")
@@ -119,7 +123,7 @@ class AttachmentTests(unittest.TestCase):
         self.assertIn("00:23 · Ece",w.editor.toPlainText())
         self.assertIn("00:34 · Tasarım ekibi",w.document())
         self.assertEqual(w.original,notes.render(app.DEMO))
-        self.assertIn("00:23 · Mikrofon",w.variants["full"])
+        self.assertIn("00:23 · Mikrofon",w.variants["verbatim"])
         w.save_btn.click()
         saved=w.shelf.get(w.uid)
         self.assertEqual(saved["aliases"]["Mikrofon"],"Ece")

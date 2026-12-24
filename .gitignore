@@ -9,12 +9,15 @@
 !/CHANGELOG.md
 !/LICENSE
 !/requirements.txt
+!/requirements-gpu.txt
 !/model-manifest.json
 !/Baslat.cmd
 !/Toplanti-Sablonu.md
 !/theme.qss
 !/app.py
 !/notes.py
+!/asr_guard.py
+!/test_guard.py
 !/minutes.py
 !/paper.py
 !/shelf.py

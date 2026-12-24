@@ -169,7 +169,7 @@ class Extras:
             edit.setPlaceholderText("Kendi adın" if key=="Mikrofon" else "Örn. Tasarım ekibi")
             fields[key]=edit
             row.addWidget(edit,1)
-        label(v,"Adlar ayrıntılı notta ve tam dökümde görünür. Kısa özette yalnız saat gösterilir. İlk döküm korunur. Adı kaldırmak için alanı boş bırak.","muted",True)
+        label(v,"Adlar ve zaman kodları tam dökümde görünür. Bir ad, ses kanalını belirtir. İlk döküm korunur. Adı kaldırmak için alanı boş bırak.","muted",True)
         warning=label(v,"","muted",True)
         warning.hide()
         def validate():

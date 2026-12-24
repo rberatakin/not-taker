@@ -22,7 +22,58 @@ def small_installed():
         return False
 
 
+def turbo_installed():
+    from setup_models import TURBO, TURBO_FILES
+    try:
+        return all((TURBO / name).stat().st_size == size for name, (size, _) in TURBO_FILES.items())
+    except OSError:
+        return False
+
+
+def gpu_paths():
+    import sys
+    from pathlib import Path
+    package = Path(sys.prefix) / "Lib" / "site-packages" / "nvidia"
+    return package / "cublas" / "bin", package / "cudnn" / "bin"
+
+
+def gpu_installed():
+    blas, dnn = gpu_paths()
+    return ((blas / "cublas64_12.dll").is_file() and (blas / "cublasLt64_12.dll").is_file()
+            and (dnn / "cudnn_cnn64_9.dll").is_file())
+
+
+_gpu_handles = []
+
+
+def prepare_gpu():
+    """Only after explicit GPU selection. No driver installation or global changes."""
+    import ctypes
+    import os
+    if not gpu_installed():
+        raise RuntimeError("NVIDIA kitaplıkları eksik. Turbo CPU veya Small seç.")
+    if not _gpu_handles:
+        blas, dnn = gpu_paths()
+        handles = [os.add_dll_directory(str(d)) for d in (blas, dnn)]
+        for folder, name in ((blas, "cublasLt64_12.dll"), (blas, "cublas64_12.dll"),
+                             (dnn, "cudnn64_9.dll"), (dnn, "cudnn_ops64_9.dll"),
+                             (dnn, "cudnn_cnn64_9.dll")):
+            handles.append(ctypes.WinDLL(str(folder / name)))
+        _gpu_handles.extend(handles)
+    import ctranslate2 as ct
+    if not ct.get_cuda_device_count() or "float16" not in ct.get_supported_compute_types("cuda"):
+        raise RuntimeError("CUDA FP16 kullanılamıyor. Turbo CPU veya Small seç.")
+
+
 def verify_model(quality=True):
+    if quality in ("turbo", "cuda"):
+        from setup_models import install
+        install("turbo", verify_only=True)
+        if quality == "cuda":
+            prepare_gpu()
+        return
+    if type(quality) is not bool:
+        raise ValueError("Bilinmeyen model ayarı.")
     if not quality:
         notes.verify_model()
         return
@@ -74,13 +125,14 @@ class _Decoder:
     """Reuse notes.decode's bounded PCM windows and per-source timestamps."""
     def __init__(self, model, quality, glossary):
         self.model = model
+        self.retry_backend = model
         self.quality = quality
         self.hints = ", ".join(_terms(glossary).values()) or None
 
     def transcribe(self, samples, **options):
         # Hotwords are applied on every decoding window. Initial prompts alone
         # are discarded after the first when previous text conditioning is off.
-        options.update(task="transcribe", beam_size=4 if self.quality else 1,
+        options.update(task="transcribe", beam_size=4 if self.quality else 3,
                        temperature=0.0, condition_on_previous_text=False,
                        vad_filter=True, hotwords=self.hints)
         if options.get("language") == "auto":
@@ -88,16 +140,35 @@ class _Decoder:
         return self.model.transcribe(samples, **options)
 
 
-def transcribe(paths, language="tr", progress=lambda _: None, *, quality=True, glossary=""):
-    """Return raw (seconds, source, text) tuples. No replacement or translation."""
-    progress("Small doğrulanıyor" if quality else "Base doğrulanıyor")
-    verify_model(quality)
+def load_verified(quality):
+    """Call verify_model before use, including before capture starts."""
+    from setup_models import TURBO
     from faster_whisper import WhisperModel
-    model = WhisperModel(str(SMALL if quality else notes.MODEL), device="cpu",
-                         cpu_threads=4, num_workers=1, compute_type="int8",
-                         local_files_only=True)
-    decoder = _Decoder(model, quality, glossary)
-    lines = []
-    for path, source in zip(paths, notes.TRACKS, strict=True):
-        lines.extend(notes.decode(decoder, path, source, language, progress))
-    return sorted(lines, key=lambda row: row[0])
+    gpu = quality == "cuda"
+    folder = TURBO if quality in ("turbo", "cuda") else SMALL if quality else notes.MODEL
+    return WhisperModel(str(folder), device="cuda" if gpu else "cpu", cpu_threads=4,
+                        num_workers=1, compute_type="float16" if gpu else "int8",
+                        local_files_only=True)
+
+
+def transcribe(paths, language="tr", progress=lambda _: None, *, quality=True, glossary=""):
+    """Return timestamped source rows. Uncertain or retried passages are marked."""
+    name = {"cuda": "Turbo GPU", "turbo": "Turbo CPU", True: "Small", False: "Base"}[quality]
+    progress(name + " doğrulanıyor")
+    verify_model(quality)
+
+    def run(selected):
+        decoder = _Decoder(load_verified(selected), selected, glossary)
+        lines = []
+        for path, source in zip(paths, notes.TRACKS, strict=True):
+            lines.extend(notes.decode(decoder, path, source, language, progress))
+        return sorted(lines, key=lambda row: row[0])
+
+    try:
+        return run(quality)
+    except RuntimeError:
+        if quality != "cuda":
+            raise
+    # Restart both tracks, never append to a partially decoded GPU result.
+    progress("GPU işlemi tamamlanamadı. Aynı Turbo modeli yerel CPU ile yeniden deneniyor.")
+    return run("turbo")

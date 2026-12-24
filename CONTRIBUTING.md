@@ -3,7 +3,7 @@
 İlk deneme için mikrofon açmana gerek yok. **Örnek toplantıyı dene** ile başla. Ece ve Deniz kurgusal kişilerdir.
 
 1. Kısa özette yardım bağlantısıyla ilgili kararı ve cuma gününe kadar hazırlanacak taslağı bul.
-2. **00:23** zamanına tıkla ve kararı ilk dökümde doğrula. Görev kutusunu işaretle.
+2. **Kaynağı gör** ile ilk dökümü aç ve 00:23 satırındaki kararı doğrula. Görev kutusunu işaretle.
 3. **Ayrıntılı not** türüne geç. Mobil sürümle ilgili ifadenin karar diye sunulmadığını kontrol et.
 4. **Tam döküm** türüne geç. Sekiz satırı zaman sırasıyla görmelisin. İlk türe dönünce görev işareti korunmalı.
 5. Kurgusal veriyi kaydedip geçmişten aç. İstersen tek bir kişisel test klasörüne Word, PDF ve Markdown olarak aktar.

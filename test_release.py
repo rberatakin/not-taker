@@ -103,6 +103,31 @@ class DistributionTests(unittest.TestCase):
             finally:
                 w.close()
 
+    def test_optional_settings_persist_only_on_apply(self):
+        with (TemporaryDirectory() as tmp, patch.object(app.speech,"small_installed",return_value=True),
+              patch.object(app.speech,"turbo_installed",return_value=True),
+              patch.object(app.speech,"gpu_installed",return_value=True),
+              patch.object(setup_models,"download") as network):
+            w=app.Window(home=Path(tmp),monitor=False)
+            self.assertIs(w.quality.currentData(), True)
+            def apply():
+                d=self.qt.activeModalWidget()
+                d.findChildren(app.QComboBox)[0].setCurrentIndex(3)
+                d.accept()
+            app.QTimer.singleShot(0,apply)
+            w.settings_btn.click()
+            self.assertEqual(w.quality.currentData(),"cuda")
+            w.close()
+            w=app.Window(home=Path(tmp),monitor=False)
+            self.assertEqual(w.quality.currentData(),"cuda")
+            w.close()
+            with patch.object(app.speech,"gpu_installed",return_value=False):
+                w=app.Window(home=Path(tmp),monitor=False)
+                self.assertIs(w.quality.currentData(),True)
+                self.assertFalse(w.quality.model().item(3).isEnabled())
+                w.close()
+            network.assert_not_called()
+
     def test_same_second_source_ambiguity(self):
         with TemporaryDirectory() as tmp:
             w=app.Window(home=Path(tmp),monitor=False)

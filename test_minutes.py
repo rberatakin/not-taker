@@ -26,7 +26,7 @@ class MinutesTests(unittest.TestCase):
         self.assertEqual(generate("verbatim", raw), "## Tam döküm\n\n" + raw)
         full = generate("full", raw)
         brief = generate("brief", raw)
-        for row in raw.splitlines():
+        for row in rows:
             self.assertIn(row, full)
         for note in (brief, full):
             self.assertNotIn("## Sonraki adımlar", note)
@@ -60,7 +60,7 @@ class MinutesTests(unittest.TestCase):
             self.assertIn("Yeni tasarımı onayladık.", note)
             self.assertNotIn("Açık bir karar ifadesi bulunamadı.", note)
         self.assertNotIn("durduracağım", generate("brief", raw))
-        self.assertEqual(generate("full", raw).count("00:16 · Mikrofon"), 2)
+        self.assertEqual(generate("full", raw).count("00:16 · Mikrofon"), 0)
         for line in ("Uygulama açılmıyor.", "Mikrofonu açarken hata alıyoruz.",
                      "Uygulamayı kapatırken veri kaybı oluyor."):
             self.assertIn(line, generate("brief", line))
@@ -99,16 +99,18 @@ class MinutesTests(unittest.TestCase):
         self.assertEqual(raw, "## Tam döküm\n\n" + SAMPLE)
         self.assertLess(len(brief), len(full))
         self.assertIn("İrem, Ali", full)
-        self.assertIn("## Ürün ve tasarım", full)
-        self.assertIn("## Bütçe ve maliyet", full)
-        self.assertIn("## Müşteri ve satış", full)
+        self.assertEqual(full.count("## Görüşülen konular"), 1)
+        for content in ("Prototipte", "12.500 TL", "Müşteri ikinci"):
+            self.assertIn(content, full)
+        for body in (brief, full):
+            self.assertNotRegex(body, r"\d+:\d+|Mikrofon|Sistem")
         self.assertIn("## Riskler ve engeller", full)
-        self.assertIn("**00:06 · Mikrofon** Mavi tasarımı kullanmaya karar verdik.", full)
-        self.assertIn("**00:06** Mavi tasarımı kullanmaya karar verdik.", brief)
-        self.assertIn("- [ ] **00:18** İrem salı günü çizimleri paylaşacak.", brief)
+        self.assertIn("Mavi tasarımı kullanmaya karar verdik.", full)
+        self.assertIn("Mavi tasarımı kullanmaya karar verdik.", brief)
+        self.assertIn("- [ ] İrem salı günü çizimleri paylaşacak.", brief)
         self.assertEqual(brief.count("çizimleri paylaşacak."), 1)
         self.assertEqual(full.count("çizimleri paylaşacak."), 2)
-        self.assertIn("- [ ] **00:18 · Sistem** Ben de listeyi göndereceğim.", full)
+        self.assertIn("- [ ] Ben de listeyi göndereceğim.", full)
         self.assertIn("Tarihi değiştirelim mi?", full)
         self.assertIn("Yedek renk yeşil.", full)
         self.assertNotIn("Yedek renk yeşil.", raw)
@@ -138,6 +140,25 @@ class MinutesTests(unittest.TestCase):
                 self.assertNotIn("- [ ]", full)
                 self.assertIn(sentence, full)
 
+    def test_explicit_delivery_and_indirect_needs(self):
+        raw = ("Mina denetimleri gerçekleştirecek. Başvuruları birlikte toplayacağız. "
+               "Kapsamı küçültme kararımızı koruyoruz. Hangi ölçütün uygun olduğunu görmek istiyoruz.")
+        full = generate("full", raw)
+        self.assertEqual(full.count("- [ ] "), 2)
+        self.assertNotIn("## Sorular", full)
+        self.assertIn("## Kararlar\n\n- Kapsamı küçültme kararımızı koruyoruz.", full)
+        self.assertIn("hangi ölçütün", full.lower())
+        for row in ("Belki birlikte toplayacağız.", "Mina gerçekleştirecek mi?",
+                    "Henüz kararımızı koruyoruz demedik.", "Ali bu işi gerçekleştirmeyecek.",
+                    "Tasarımı iptal etme kararımızı koruyoruz mu?"):
+            self.assertNotIn("## Kararlar", generate("full", row))
+            self.assertNotIn("[ ]", generate("full", row))
+
+    def test_brief_signals_omitted_items(self):
+        raw = " ".join(f"Örnek {i} için sonuç bekliyoruz." for i in range(9))
+        self.assertIn("seçilmiş cümlelerden", generate("brief", raw))
+        self.assertNotIn("seçilmiş cümlelerden", generate("full", raw))
+
     def test_positive(self):
         for sentence in ("Tasarım onaylandı.", "Bütçeyi onayladık.", "Karar: B seçeneği.",
                          "İKİNCİ PLANA KARAR VERDİK.", "Yayını erteleme kararı alındı."):
@@ -149,6 +170,19 @@ class MinutesTests(unittest.TestCase):
             with self.subTest(sentence=sentence):
                 self.assertIn("- [ ] " + sentence, generate("full", sentence))
 
+    def test_facts_and_warning_boundaries(self):
+        raw = """- **00:02 · Mikrofon** Taslak çizimleri perşembe hazırlayacağım.
+- **00:05 · Sistem** Ses kontrolü gerekli · Yeniden çözümlendi · Biz de onayladık.
+- **00:09 · Sistem** Ses kontrolü gerekli · Ekin sözleşmeyi imzalayacak.
+- **00:12 · Mikrofon** Son tarih henüz kesinleşmedi."""
+        for mode in ("brief", "full"):
+            note = generate(mode, raw)
+            self.assertEqual(note.count("- [ ]"), 1)
+            self.assertIn("işaretlenen 2 bölümü", note)
+            self.assertNotRegex(note, "00:|onayladık|Ekin|## Kararlar")
+            self.assertIn("kesinleşmedi", note)
+        self.assertEqual(generate("verbatim", raw), "## Tam döküm\n\n" + raw)
+
     def test_long_transcript(self):
         speech = ("Dr. Deniz 3. toplantıda saat 12.45 için " +
                   "uzun bir değerlendirme " * 90 + "yapmayı önerdi.")
@@ -159,7 +193,37 @@ class MinutesTests(unittest.TestCase):
         self.assertLess(len(brief.split()), 100)
         self.assertIn("…", brief)
         self.assertIn("yapmayı önerdi.", brief)
-        self.assertIn("**119:02 · Sistem**", full)
+        self.assertNotIn("**119:02 · Sistem**", full)
+
+    def test_assigned_inquiry_across_fragments(self):
+        raw = """- **00:04 · Mikrofon** Suna
+- **00:05 · Mikrofon** tasarımın nasıl sadeleşeceğini
+- **00:08 · Mikrofon** araştıracak.
+- **00:10 · Sistem** Ali hangi rengin uygun olduğunu sorgulayacak.
+- **00:14 · Sistem** İlk test ne zaman?"""
+        self.assertEqual(generate("verbatim", raw), "## Tam döküm\n\n" + raw)
+        for mode in ("brief", "full"):
+            view = generate(mode, raw)
+            self.assertIn("- [ ] Suna tasarımın nasıl sadeleşeceğini araştıracak.", view)
+            self.assertIn("- [ ] Ali hangi rengin uygun olduğunu sorgulayacak.", view)
+            self.assertIn("## Sorular\n\n- İlk test ne zaman?", view)
+            self.assertNotRegex(view, r"00:|Mikrofon|Sistem")
+
+    def test_uncertain_and_direct_questions(self):
+        for x in ("Kim araştıracak", "Suna sorgulayacak mı", "Hangi ekip araştıracak?",
+                  "Belki Ada araştıracak.", "Ece bunu araştırmayacak.", "Suna nasıl inceleyecek?",
+                  "Eda sorgulayacak dedi.", "Araştırılabilir."):
+            self.assertNotIn("- [ ]", generate("full", x))
+
+    def test_preserve_fragment_boundaries(self):
+        for x in ("- **00:35 · Mikrofon** raporu hazırlayacak.",
+                  "- **00:06 · Sistem** raporu hazırlayacak.",
+                  "- **00:06 · Mikrofon** Ses kontrolü gerekli · Planı onayladık.\n"
+                  "- **00:07 · Mikrofon** raporu hazırlayacak.",
+                  "- **00:06 · Mikrofon** Duru raporu hazırlayacak."):
+            v = generate("full", "- **00:04 · Mikrofon** Suna\n" + x)
+            self.assertNotIn("[ ] Suna", v)
+            self.assertNotIn("Planı onayladık", v)
 
     def test_manual_and_empty(self):
         for mode in ("brief", "full", "verbatim"):

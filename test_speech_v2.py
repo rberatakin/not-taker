@@ -43,12 +43,38 @@ class SpeechTests(unittest.TestCase):
         self.assertIsNone(options["language"])
         self.assertTrue(options["multilingual"])
         self.assertIsNone(options["hotwords"])
-        self.assertEqual(options["beam_size"], 1)
+        self.assertEqual(options["beam_size"], 3)
 
     def test_missing_small_no_implicit_download(self):
         with patch.object(asr, "small_installed", return_value=False):
             with self.assertRaises(FileNotFoundError):
                 asr.verify_model()
+
+    def test_turbo_requires_explicit_download(self):
+        import setup_models
+        with patch.object(setup_models, "install") as install, patch.object(asr, "prepare_gpu") as gpu:
+            asr.verify_model("turbo")
+            install.assert_called_once_with("turbo", verify_only=True)
+            gpu.assert_not_called()
+            asr.verify_model("cuda")
+            gpu.assert_called_once_with()
+        with patch.object(asr, "gpu_installed", return_value=False):
+            with self.assertRaises(RuntimeError):
+                asr.prepare_gpu()
+        with self.assertRaises(ValueError):
+            asr.verify_model("unknown")
+
+    def test_no_partial_channel_duplicates_when_cuda_fails(self):
+        output = [[(1, "Mikrofon", "GPU")], RuntimeError("busy"),
+                  [(1, "Mikrofon", "Bir")], [(2, "Sistem", "İki")]]
+        events = []
+        with (patch.object(asr, "verify_model"), patch.object(asr, "load_verified") as load,
+              patch.object(asr.notes, "decode", side_effect=output) as decode):
+            result = asr.transcribe(["mic", "sys"], quality="cuda", progress=events.append)
+            self.assertEqual(result, [(1, "Mikrofon", "Bir"), (2, "Sistem", "İki")])
+            self.assertEqual([a.args[0] for a in load.call_args_list], ["cuda", "turbo"])
+            self.assertEqual(decode.call_count, 4)
+            self.assertTrue(any("CPU" in e for e in events))
 
     def test_optional_small_reference(self):
         sample = asr.notes.STATE / "samples" / "sample-en.flac"
