@@ -8,3 +8,40 @@
 @media(max-width:380px){.nav-links{gap:10px}.nav-links a:nth-child(3){display:none}.hero h1{font-size:46px}.hero .button{font-size:12px}.wrap{width:calc(100% - 28px)}.preview-top{font-size:8px}.floating-tag{display:none}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important;animation:none!important}.button:hover{transform:none}}
 .release-note{display:inline-block;color:var(--accent-light);text-decoration:underline;text-underline-offset:3px;margin-bottom:4px}
+.platforms{display:flex;gap:15px;flex-wrap:wrap;align-items:stretch}
+.win-build,.mac-plan{display:flex;flex-direction:column;justify-content:center;gap:9px}
+.win-build .release-note{font-size:11px;margin:0;text-align:center}
+.mac-plan{scroll-margin-top:120px;border:1px solid #494050;background:#1b1923a8;border-radius:10px;padding:12px 17px;gap:5px}
+.mac-plan strong{font-size:14px;color:var(--accent-light)}
+.mac-plan span{font-size:12px;color:var(--muted)}
+.mac-jump{display:inline-flex;align-items:center;font-size:12px;color:var(--accent-light);gap:8px}
+.mac-jump:hover,.road-links a:hover{text-decoration:underline;text-underline-offset:4px}
+.plans{display:grid;grid-template-columns:repeat(3,1fr);gap:34px;margin-top:38px}
+.plans article{border-top:1px solid var(--edge);padding-top:20px}
+.plans .feature-index{color:var(--accent-light)}
+.plans h3{font-size:19px;letter-spacing:-.03em;line-height:1.35;margin:10px 0}
+.plans p{font-size:14px;color:var(--muted);line-height:1.65;margin:0}
+.road-links{display:flex;align-items:center;justify-content:space-between;gap:12px 28px;flex-wrap:wrap;border-top:1px solid var(--edge);margin-top:32px;padding-top:18px}
+.road-links a{display:inline-flex;align-items:center;flex-wrap:wrap;gap:3px 9px;min-height:44px;font-size:13px;font-weight:600}
+.road-links svg{width:21px;color:var(--accent-light)}
+.road-links span{font-size:12px;font-weight:500;color:var(--accent-light)}
+@media(max-width:950px){.plans{gap:22px}.plans h3{font-size:18px}}
+@media(max-width:720px){.glow{inset-inline:max(-5%,-17px)}.plans{grid-template-columns:1fr;margin-top:24px}.plans article{padding-top:16px}.road-links{gap:2px}.road-links a{font-size:12px}.road-links span{font-size:11px}}
+@media(max-width:495px){.platforms>*{width:100%}.mac-plan{align-items:center}}
+.hero .eyebrow{font:550 14px/1.4 Inter,sans-serif;text-transform:none;letter-spacing:0;color:#e1e1e7;gap:10px}
+.hero .eyebrow strong{display:inline-flex;align-items:center;gap:7px;border-radius:7px;padding:5px 9px;color:#95efd3;background:#192b27;border:1px solid #2b4b42;font-size:13px;letter-spacing:.015em}
+.hero .eyebrow small{font:inherit;font-size:13px;color:var(--muted);border-left:1px solid #484850;padding-left:10px}
+.hero-action{display:grid;grid-template-columns:auto auto auto;justify-content:start}
+.hero-action .button{padding-inline:13px;gap:7px}
+.coffee-link{background:#271f39;border-color:#554170;color:#d7c2ff}
+.coffee-link:hover{background:#382953;color:#efe6ff;border-color:var(--accent)}
+.coffee-link svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.strip strong{font:650 25px/1.2 Inter,sans-serif;letter-spacing:-.035em}
+.strip>div{justify-content:center}
+.strip span{line-height:1.4}
+.mac-plan{align-items:center;gap:6px}
+.mac-plan a{font-size:13px;font-weight:650;color:var(--accent-light);text-decoration:underline;text-underline-offset:3px;padding:5px 0}
+.install-main .form-info{font-size:12px;line-height:1.55;margin:15px 0 0}
+@media(max-width:1090px){.hero-action{grid-template-columns:auto auto}.hero-action .primary{grid-column:1/-1}.strip>div{padding-inline:12px;gap:10px}}
+@media(max-width:720px){.hero-action{justify-content:stretch;grid-template-columns:1fr 1.45fr}.strip>div{padding:16px 5px;gap:6px;align-items:center;justify-content:flex-start;text-align:center}.strip strong{font-size:21px}.strip span{font-size:11px;text-wrap:balance}}
+@media(max-width:380px){.hero .eyebrow,.hero .eyebrow small,.hero .eyebrow strong{font-size:12px}.hero .eyebrow{gap:7px}.hero-action .button{padding-inline:8px}.strip span{font-size:10px}}
