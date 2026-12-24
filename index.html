@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#111113">
+<meta name="description" content="Not Taker, Windows için çevrimdışı toplantı notu ve ses çözümleme aracı. Kurgusal toplantıyı tarayıcıda deneyin.">
+<title>Not Taker | Toplantı bitti. Notlar hazır.</title>
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="styles.css">
+<script src="app.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">İçeriğe geç</a>
+<header class="site-header">
+  <nav class="nav wrap" aria-label="Ana menü">
+    <a class="brand" href="./" aria-label="Not Taker ana sayfa">
+      <svg aria-hidden="true" viewBox="0 0 24 24" class="wave"><path d="M3 10v4M7.5 6v12M12 3v18M16.5 7v10M21 10v4"/></svg> Not Taker
+    </a>
+    <div class="nav-links"><a href="#playground">Dene</a><a href="#features">Özellikler</a><a href="#install">Kurulum</a></div>
+    <a class="nav-github" href="https://github.com/rberatakin/not-taker" rel="noopener">GitHub <span aria-hidden="true">↗</span></a>
+  </nav>
+</header>
+<main id="main">
+  <section class="hero wrap">
+    <div class="hero-copy">
+      <div class="eyebrow"><span class="dot"></span> Windows x64 · ücretsiz · açık kaynak</div>
+      <h1>Toplantı bitti.<br><span>Notlar hazır.</span></h1>
+      <p class="lead">Konuşma kaydını bilgisayarında yazıya çevir. Kararları ve yapılacakları gözden geçir. Dilersen ilk dökümü zaman sırasıyla incele.</p>
+      <div class="hero-action"><a class="button primary" href="https://github.com/rberatakin/not-taker/releases/download/v0.5.0-beta.3/not-taker-0.5.0-beta.3-source.zip" rel="noopener">Windows için indir <span aria-hidden="true">↓</span></a><a class="button secondary" href="#playground">Tarayıcıda dene <span aria-hidden="true">↘</span></a></div>
+      <p class="tiny">Kaynak ZIP · 0.5.0-beta.3 · Python 3.13 x64 · İlk kurulumda internet.</p>
+    </div>
+    <div class="hero-visual">
+      <div class="glow" aria-hidden="true"></div>
+      <figure class="product-preview">
+        <div class="preview-top"><span><span class="status-light"></span> NOT TAKER 0.5 BETA.3</span><span>GERÇEK ARAYÜZ</span></div>
+        <img src="assets/summary.png" alt="Not Taker masaüstü uygulamasında kurgusal toplantı özeti: gündem, kararlar, görevler, sorular ve geçmiş toplantılar." width="1130" height="790" fetchpriority="high">
+        <figcaption>Gerçek uygulama · Kurgusal toplantı verisi</figcaption>
+      </figure>
+      <div class="floating-tag"><span class="floating-icon" aria-hidden="true">✓</span><span><strong>Sonraki adım</strong><small>Deniz · Cuma</small></span></div>
+    </div>
+  </section>
+  <div class="strip wrap" aria-label="Temel özellikler"><div><strong>Yerel</strong><span>Ses ve çözümleme</span></div><div><strong>03</strong><span>Farklı not biçimi</span></div><div><strong>MIT</strong><span>Açık kaynak lisansı</span></div></div>
+  <section class="section wrap" id="playground">
+    <div class="section-head"><div><div class="eyebrow"><span class="section-num">01</span> DENEYİM</div><h2>Bir toplantı.<br>Üç farklı bakış.</h2></div><p>Örnek toplantıdaki çıktıları kendin incele. Bir kararın peşine düş, sıradaki adımı işaretle veya tam döküme dön.</p></div>
+    <div class="demo-label"><span class="dot"></span><strong>Etkin demo</strong> <span>Kurgusal ve önceden hazırlanmış. Mikrofon kullanılmaz, ses çözümleme yapılmaz.</span></div>
+    <div class="demo-shell">
+      <aside class="demo-side">
+        <div class="side-eyebrow">NOT BİÇİMİ</div>
+        <div class="mode-list" role="tablist" aria-label="Toplantı not biçimi" aria-orientation="vertical">
+          <button type="button" class="mode" id="tab-short" role="tab" aria-selected="true" aria-controls="demo-panel" data-mode="short"><span class="mode-symbol" aria-hidden="true">≡</span><span><strong>Kısa özet</strong><small>Gündem, karar, görev</small></span></button>
+          <button type="button" class="mode" id="tab-detail" role="tab" aria-selected="false" aria-controls="demo-panel" data-mode="detail" tabindex="-1"><span class="mode-symbol" aria-hidden="true">▤</span><span><strong>Ayrıntılı not</strong><small>Ayrıntılar ve başlıklar</small></span></button>
+          <button type="button" class="mode" id="tab-transcript" role="tab" aria-selected="false" aria-controls="demo-panel" data-mode="transcript" tabindex="-1"><svg class="mode-wave" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10v4M7.5 6v12M12 3v18M16.5 7v10M21 10v4"/></svg><span><strong>Tam döküm</strong><small>Zaman ve ses kanalları</small></span></button>
+        </div>
+        <div class="side-note"><svg aria-hidden="true" viewBox="0 0 24 24" class="small-icon"><path d="M12 22s8-3 8-10V5l-8-3-8 3v7c0 7 8 10 8 10Z"/><path d="m8.5 12 2.5 2.5 4.5-4.5"/></svg><p>Demo yalnızca bu sayfada çalışır. Girdi, kayıt ve mikrofon erişimi yok.</p></div>
+      </aside>
+      <div class="demo-main">
+        <div class="meeting-top"><div><span class="mono eyebrow mini">ÖRNEK TOPLANTI · 01</span><h3>İlk hafta deneyimi</h3></div><span class="badge" id="mode-badge">Kısa özet</span></div>
+        <section class="demo-paper" id="demo-panel" role="tabpanel" aria-labelledby="tab-short" tabindex="0">
+          <noscript><p>Bu etkileşimli örneği kullanabilmek için JavaScript'i aç. Masaüstü uygulamasına GitHub üzerinden ulaşabilirsin.</p></noscript>
+        </section>
+        <div class="demo-toolbar">
+          <button class="button secondary small" id="copy" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="7" width="13" height="13" rx="2"/><path d="M16 7V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h2"/></svg> Markdown kopyala</button>
+          <button class="button secondary small" id="download" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 17v3h16v-3"/></svg> .md indir</button>
+          <span id="feedback" class="feedback" role="status" aria-live="polite"></span>
+        </div>
+        <div class="manual-copy" id="manual-copy" hidden><label for="manual-text">Otomatik kopyalama kullanılamıyor. Metni seçip kopyalayabilirsin.</label><textarea readonly id="manual-text" rows="5"></textarea></div>
+      </div>
+    </div>
+    <p class="demo-foot">Demo metni hazırlanmış bir örnektir; masaüstü uygulamasının tanıma doğruluğunu kanıtlamaz. Görev durumu sayfayı yenileyene kadar tutulur.</p>
+  </section>
+  <section class="section wrap" id="features">
+    <div class="section-head"><div><div class="eyebrow"><span class="section-num">02</span> ÖZELLİKLER</div><h2>Toplantı akışı<br>senin elinde.</h2></div><p>Kaydet, not biçimini seç, kontrol et. Sonucu Word, PDF veya Markdown olarak kendi klasöründe tut.</p></div>
+    <div class="feature-grid">
+      <article class="feature"><span class="feature-index">01 / KAYDET</span><div class="feature-symbol" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M7 20v8m8-14v20m9-27v34m9-25v16m8-12v8"/></svg></div><h3>İki ses kaynağı.</h3><p>Mikrofon ve seçtiğin sistem sesi ayrı kanallar. Kayda başlamadan katılımcılardan onay al; sesin tutulması isteğe bağlı.</p></article>
+      <article class="feature"><span class="feature-index">02 / ÇÖZÜMLE</span><div class="feature-symbol" aria-hidden="true"><svg viewBox="0 0 48 48"><rect x="7" y="7" width="34" height="34" rx="7"/><path d="M14 18h20m-20 6h13m-13 6h20"/><circle cx="34" cy="24" r="2"/></svg></div><h3>Modeli sen seç.</h3><p>Base, Small ve isteğe bağlı Turbo CPU/NVIDIA GPU. Uygun donanıma ve kalite ihtiyacına göre seç, ücretli API gerekmez.</p></article>
+      <article class="feature"><span class="feature-index">03 / SAKLA</span><div class="feature-symbol" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M9 14h13l4 4h13v20H9z"/><path d="M24 22v11m-4-4 4 4 4-4"/></svg></div><h3>Notların taşınabilir.</h3><p>Yerel geçmiş, düzenlenebilir notlar, Word, PDF, Obsidian uyumlu Markdown ve isteğe bağlı AI için hazırlama.</p></article>
+    </div>
+    <div class="screen-band"><div><div class="eyebrow">BİR KAYIT, İSTEDİĞİN ÇIKTI</div><h3>Önce sen karar ver.</h3><p>Kısa özet hız kazandırır. Ayrıntılı not bağlamı korur. Tam döküm asıl metni ve zaman kodlarını gösterir. Otomatik özetler kurallarla seçilen taslaklardır; doğrulamayı unutma.</p><a href="#playground" class="text-link">Örnek toplantıyı incele <span aria-hidden="true">→</span></a></div><figure><img src="assets/choose.png" alt="Gerçek beta.3 uygulamasında kısa özet, ayrıntılı not ve tam döküm seçimi." width="1130" height="790" loading="lazy"><figcaption>Gerçek arayüz · 0.5 beta.3</figcaption></figure></div>
+  </section>
+  <section class="section wrap" id="install">
+    <div class="install-card">
+      <div class="install-main"><div class="eyebrow"><span class="section-num">03</span> KURULUM</div><h2>Hazırsan başlayalım.</h2><p>Not Taker ücretsiz ve açık kaynak. İlk beta için Windows x64 ve standart Python 3.13 x64 gerekiyor.</p><a class="button primary" href="https://github.com/rberatakin/not-taker/releases/download/v0.5.0-beta.3/not-taker-0.5.0-beta.3-source.zip" rel="noopener">Kaynak ZIP indir <span aria-hidden="true">↗</span></a><p class="tiny"><a href="https://github.com/rberatakin/not-taker/releases/tag/v0.5.0-beta.3" rel="noopener" class="release-note">Beta.3 sürüm notları ↗</a><br>macOS henüz desteklenmiyor; gelecek çalışma konusu.</p></div>
+      <ol class="steps"><li><span>01</span><div><h3>Python 3.13 x64</h3><p><a href="https://www.python.org/downloads/windows/" rel="noopener">Resmî Python sitesinden</a> standart sürümü kur; Add Python to PATH seçili olsun.</p></div></li><li><span>02</span><div><h3>Kaynak ZIP'i indir</h3><p>Yeni, yazılabilir yerel klasöre çıkar. <code>Kur.cmd</code> dosyasını çalıştır ve indirme bilgisini incele.</p></div></li><li><span>03</span><div><h3>Başlat</h3><p><code>Baslat.cmd</code> ile aç. Mikrofonu ana ekrandan, modeli Ayarlar’dan seç. Mikrofon kullanımından önce katılımcı onayı al.</p></div></li></ol>
+    </div>
+  </section>
+  <section class="section wrap faq" id="faq">
+    <div><div class="eyebrow"><span class="section-num">04</span> SINIRLAR &amp; GİZLİLİK</div><h2>Şeffaf tasarım.</h2><p class="muted">Ne yaptığını ve ne yapmadığını bil.</p></div>
+    <div class="faq-list">
+      <details><summary>Ses kayıtları nereye gidiyor?</summary><p>Kurulum sonrası kayıt ve çözümleme yerel çalışır. Ses saklama seçeneği varsayılan olarak kapalıdır. Yerel geçmiş ve dosyalar kendiliğinden şifrelenmez. AI için hazırlanan metni başka bir hizmete kendin aktarmak istersen o hizmetin koşulları geçerlidir.</p></details>
+      <details><summary>GPU gerekli mi?</summary><p>Hayır. Base ve Small CPU ile çalışır; Turbo CPU daha üst düzey bir seçenek. Uyumlu NVIDIA GPU tercih edersen model ve ek GPU paketleri açıkça indirilir. Hesaplama süresi donanıma göre değişir; bir sürücü veya yerel kitaplık hatasında kurtarma garanti değildir.</p></details>
+      <details><summary>Notlar yüzde yüz doğru mu?</summary><p>Hayır. Konuşma tanıma isimleri, sayıları ve cümleleri yanlış anlayabilir. Özetler üretken AI değil, Türkçe kurallarla seçilen cümlelerden oluşan taslaklardır. Kararları, sorumluları ve tarihleri paylaşmadan önce dökümden kontrol et.</p></details>
+      <details><summary>Konuşmacı ayrıştırması var mı?</summary><p>Mikrofon ve sistem sesi iki farklı kanaldır; bir ses kanalındaki farklı kişilerin kimliği otomatik belirlenmez. İstersen kanallara kendi etiketlerini verebilirsin.</p></details>
+      <details><summary>Bu demo sesimi kaydeder mi?</summary><p>Hayır. Bu GitHub Pages sitesi önceden hazırlanmış kurgusal örnekle çalışır. Mikrofon erişimi, veri gönderimi, hesap, izleyici veya yükleme alanı yoktur. İndirme ve kopyalama işlemleri tarayıcında yapılır.</p></details>
+      <details><summary>Lisans ve katkı nasıl?</summary><p>Kaynak kod MIT lisanslıdır; üçüncü taraf paketlerin ayrı lisansları bulunur. Sorun bildirmek ya da katkıda bulunmak için <a href="https://github.com/rberatakin/not-taker" rel="noopener">GitHub deposunu</a> kullan.</p></details>
+    </div>
+  </section>
+</main>
+<footer class="footer">
+ <div class="wrap footer-inner">
+  <div><a class="brand" href="./"><svg aria-hidden="true" viewBox="0 0 24 24" class="wave"><path d="M3 10v4M7.5 6v12M12 3v18M16.5 7v10M21 10v4"/></svg> Not Taker</a><p>Fikir ve ilham: Enes Umur Gökçek</p><p class="signature"><span class="ba">ba</span> Berat Akın</p></div>
+  <div class="footer-links"><a href="https://github.com/rberatakin/not-taker" rel="noopener">GitHub ↗</a><a href="https://github.com/rberatakin/not-taker/blob/main/LICENSE" rel="noopener">MIT Lisansı ↗</a><a href="https://github.com/rberatakin/not-taker/blob/main/PRIVACY.md" rel="noopener">Gizlilik ↗</a><a class="coffee" href="https://buymeacoffee.com/beratakin" rel="noopener">☕ Buy Me a Coffee ↗</a></div>
+ </div>
+ <div class="wrap footer-bottom">Windows beta · Yerel işleme · Açık kaynak <span>Bağımsız kişisel proje</span></div>
+</footer>
+</body>
+</html>
